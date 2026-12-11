@@ -232,20 +232,22 @@
      ========================================================================= */
   const SAVE_KEY = 'laser_loop_save_v1';
 
-  const defaultSave = {
-    unlockedLevel: 1,
-    levelStars: {},     // { "1": 3, "2": 2 }
-    bestTimes: {},      // { "1": 5.4 }
-    dailyCompleted: '', // "YYYY-MM-DD"
-    endlessBest: 0,
-    achievements: {},
-    settings: {
-      lang: 'en',
-      sfx: true,
-      music: true,
-      theme: 'cosmic'
-    }
-  };
+const defaultSave = {
+  unlockedLevel: 1,
+  levelStars: {},
+  bestTimes: {},
+  dailyCompleted: '',
+  endlessBest: 0,
+  achievements: {},
+  lives: 5,
+  lifeRegenAt: 0,
+  settings: {
+    lang: 'en',
+    sfx: true,
+    music: true,
+    theme: 'cosmic'
+  }
+};
 
     function cloneDefaultSave() {
     return JSON.parse(JSON.stringify(defaultSave));
@@ -336,6 +338,18 @@
             : 0,
 
         achievements,
+                lives:
+          Number.isInteger(Number(parsed.lives)) &&
+          Number(parsed.lives) >= 0 &&
+          Number(parsed.lives) <= 5
+            ? Number(parsed.lives)
+            : 5,
+
+        lifeRegenAt:
+          Number.isFinite(Number(parsed.lifeRegenAt)) &&
+          Number(parsed.lifeRegenAt) > 0
+            ? Number(parsed.lifeRegenAt)
+            : 0,
 
         settings: {
           lang: settings.lang === 'ru' ? 'ru' : 'en',
@@ -359,6 +373,93 @@
     }
   }
 
+  // Система жизней
+  const MAX_LIVES = 5;
+  const LIFE_REGEN_MS = 15 * 60 * 1000;
+
+  function updateLives() {
+    const now = Date.now();
+
+    saveData.lives = Math.max(
+      0,
+      Math.min(MAX_LIVES, Math.floor(Number(saveData.lives) || 0))
+    );
+
+    if (saveData.lives >= MAX_LIVES) {
+      saveData.lives = MAX_LIVES;
+      saveData.lifeRegenAt = 0;
+      return;
+    }
+
+    if (
+      !Number.isFinite(saveData.lifeRegenAt) ||
+      saveData.lifeRegenAt <= 0 ||
+      saveData.lifeRegenAt > now + LIFE_REGEN_MS
+    ) {
+      saveData.lifeRegenAt = now + LIFE_REGEN_MS;
+    }
+
+    while (
+      saveData.lives < MAX_LIVES &&
+      now >= saveData.lifeRegenAt
+    ) {
+      saveData.lives++;
+      saveData.lifeRegenAt += LIFE_REGEN_MS;
+    }
+
+    if (saveData.lives >= MAX_LIVES) {
+      saveData.lives = MAX_LIVES;
+      saveData.lifeRegenAt = 0;
+    }
+  }
+
+  function spendLife() {
+    updateLives();
+
+    if (saveData.lives <= 0) return false;
+
+    if (saveData.lives === MAX_LIVES) {
+      saveData.lifeRegenAt = Date.now() + LIFE_REGEN_MS;
+    }
+
+    saveData.lives--;
+
+    persistSave();
+    return true;
+  }
+
+  function grantLife() {
+    updateLives();
+
+    if (saveData.lives >= MAX_LIVES) return false;
+
+    saveData.lives++;
+
+    if (saveData.lives >= MAX_LIVES) {
+      saveData.lives = MAX_LIVES;
+      saveData.lifeRegenAt = 0;
+    }
+
+    persistSave();
+    return true;
+  }
+
+  function getLifeRegenText() {
+    updateLives();
+
+    if (saveData.lives >= MAX_LIVES) return '';
+
+    const seconds = Math.max(
+      0,
+      Math.ceil((saveData.lifeRegenAt - Date.now()) / 1000)
+    );
+
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+
+    return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+  }
+  
   function t(key) {
     const lang = saveData.settings.lang || 'en';
     return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
