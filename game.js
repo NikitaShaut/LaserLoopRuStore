@@ -57,6 +57,12 @@
       streak: 'STREAK',
       reasonOverload: 'A laser beam struck an unstable overload core! Redirect the beam away from red hazard nodes.',
       reasonMoves: 'Maximum optical calibration moves exceeded.',
+      reasonTime: 'Time is up!',
+      lives: 'LIVES',
+      lifeRegen: 'NEXT LIFE',
+      lifeFull: 'FULL',
+      noLives: 'No lives left. Wait for recovery or watch an ad.',
+      watchAd: 'WATCH AD',
       themeCosmic: 'COSMIC CYAN',
       themeSolar: 'SOLAR MAGENTA',
       langName: 'ENGLISH',
@@ -120,6 +126,12 @@
       streak: 'СЕРИЯ',
       reasonOverload: 'Лазерный луч попал в нестабильное ядро перегрузки! Отведите луч от красного узла.',
       reasonMoves: 'Превышен лимит калибровочных ходов.',
+      reasonTime: 'Время вышло!',
+      lives: 'ЖИЗНИ',
+      lifeRegen: 'СЛЕДУЮЩАЯ ЖИЗНЬ',
+      lifeFull: 'ПОЛНЫЙ ЗАПАС',
+      noLives: 'Жизней не осталось. Дождитесь восстановления или посмотрите рекламу.',
+      watchAd: 'СМОТРЕТЬ РЕКЛАМУ',
       themeCosmic: 'КОСМОС ЦИАН',
       themeSolar: 'СОЛНЕЧНЫЙ НЕОН',
       langName: 'РУССКИЙ',
@@ -3175,10 +3187,30 @@ for (
     document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden'));
   }
 
+  function updateLivesUI() {
+    updateLives();
+
+    const countText = `${saveData.lives}/${MAX_LIVES}`;
+    const timerText = saveData.lives >= MAX_LIVES
+      ? t('lifeFull')
+      : `${t('lifeRegen')}: ${getLifeRegenText()}`;
+
+    const menuCount = document.getElementById('menu-lives');
+    const menuTimer = document.getElementById('menu-life-timer');
+    const hudCount = document.getElementById('hud-lives');
+    const hudTimer = document.getElementById('hud-life-timer');
+
+    if (menuCount) menuCount.textContent = countText;
+    if (menuTimer) menuTimer.textContent = timerText;
+    if (hudCount) hudCount.textContent = countText;
+    if (hudTimer) hudTimer.textContent = timerText;
+  }
+  
   function refreshMenuStats() {
     const totalStars = Object.values(saveData.levelStars).reduce((a, b) => a + b, 0);
     document.getElementById('menu-campaign-progress').textContent = `${saveData.unlockedLevel} / 100+`;
     document.getElementById('menu-total-stars').textContent = totalStars;
+        updateLivesUI();
 
     const today = new Date().toISOString().slice(0, 10);
     const badge = document.getElementById('daily-badge');
