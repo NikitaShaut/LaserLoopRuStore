@@ -2194,27 +2194,37 @@ for (
     );
   }
 
-  function handleDefeat(reason) {
-    if (state.lost || state.won) return;
 
-    state.lost = true;
+function handleDefeat(reason) {
+  if (state.lost || state.won) return;
 
-    if (!state.attemptLifeCharged) {
-      spendLife();
-      state.attemptLifeCharged = true;
-    }
+  state.lost = true;
 
-    sound.playOverload();
-    document.getElementById('defeat-reason').textContent = reason;
-
-    updateLivesUI();
-
-    setTimeout(() => {
-      if (state.lost) {
-        document.getElementById('modal-defeat').classList.remove('hidden');
-      }
-    }, 320);
+  if (!state.attemptLifeCharged) {
+    spendLife();
+    state.attemptLifeCharged = true;
   }
+
+  sound.playOverload();
+  document.getElementById('defeat-reason').textContent = reason;
+
+  const retryButton = document.getElementById('btn-retry');
+
+  if (saveData.lives <= 0) {
+    retryButton.classList.add('hidden');
+  } else {
+    retryButton.classList.remove('hidden');
+  }
+
+  updateLivesUI();
+
+  setTimeout(() => {
+    if (state.lost) {
+      document.getElementById('modal-defeat').classList.remove('hidden');
+    }
+  }, 320);
+}
+
   function startLevel(mode, levelNum) {
     updateLives();
 
