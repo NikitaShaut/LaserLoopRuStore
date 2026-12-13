@@ -391,6 +391,8 @@ const defaultSave = {
 
   function updateLives() {
     const now = Date.now();
+    const previousLives = saveData.lives;
+    const previousRegenAt = saveData.lifeRegenAt;
 
     saveData.lives = Math.max(
       0,
@@ -400,6 +402,14 @@ const defaultSave = {
     if (saveData.lives >= MAX_LIVES) {
       saveData.lives = MAX_LIVES;
       saveData.lifeRegenAt = 0;
+
+      if (
+        previousLives !== saveData.lives ||
+        previousRegenAt !== saveData.lifeRegenAt
+      ) {
+        persistSave();
+      }
+
       return;
     }
 
@@ -3129,6 +3139,7 @@ for (
      ========================================================================= */
   let lastFrameTime = performance.now();
   let moverTraceAccumulator = 0;
+  let lifeUiAccumulator = 0;
 
   function gameLoop(now) {
     const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
@@ -3157,6 +3168,12 @@ for (
       }
     }
     renderBackground(dt);
+        lifeUiAccumulator += dt;
+
+    if (lifeUiAccumulator >= 1) {
+      lifeUiAccumulator = 0;
+      updateLivesUI();
+    }
 
     if (state.screen === 'game') {
       if (!state.paused && !state.won && !state.lost) {
