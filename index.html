@@ -142,15 +142,20 @@
           </div>
         </div>
 
-        <div class="hud-right">
-          <div class="hud-lives-box">
-            <strong>♥ <span id="hud-lives">5/5</span></strong>
-            <small id="hud-life-timer">ПОЛНЫЙ ЗАПАС</small>
-          </div>
-          <button id="btn-restart" class="btn-hud" title="Restart">↻</button>
-        </div>
+<div class="hud-right">
+  <button id="btn-restart" class="btn-hud" title="Restart">↻</button>
+</div>
       </header>
 
+      <div class="hud-lives-bar">
+        <div class="hud-lives-main">
+          <span class="hud-lives-heart">♥</span>
+          <span data-i18n="lives">ЖИЗНИ</span>
+          <strong id="hud-lives">5/5</strong>
+        </div>
+        <small id="hud-life-timer">ПОЛНЫЙ ЗАПАС</small>
+      </div>
+      
       <!-- Индикатор целей и прогресса -->
       <div class="hud-progress-bar">
         <div class="targets-status">
