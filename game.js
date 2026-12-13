@@ -433,6 +433,12 @@ const defaultSave = {
       saveData.lives = MAX_LIVES;
       saveData.lifeRegenAt = 0;
     }
+    if (
+  previousLives !== saveData.lives ||
+  previousRegenAt !== saveData.lifeRegenAt
+) {
+  persistSave();
+}
   }
 
   function spendLife() {
