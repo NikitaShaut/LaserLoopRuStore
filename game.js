@@ -2200,6 +2200,21 @@ for (
     }, 320);
   }
   function startLevel(mode, levelNum) {
+    updateLives();
+
+    if (saveData.lives <= 0) {
+      hideAllModals();
+
+      document.getElementById('defeat-reason').textContent = t('noLives');
+      document.getElementById('btn-retry').classList.add('hidden');
+      document.getElementById('modal-defeat').classList.remove('hidden');
+
+      updateLivesUI();
+      return;
+    }
+
+    document.getElementById('btn-retry').classList.remove('hidden');
+
     sound.unlock();
     state.mode = mode;
     state.levelNum = levelNum;
@@ -2251,6 +2266,24 @@ for (
     updateHUD();
   }
 
+  function restartCurrentLevel() {
+    if (
+      state.screen !== 'game' ||
+      state.won ||
+      state.lost
+    ) {
+      return;
+    }
+
+    if (!spendLife()) {
+      updateLivesUI();
+      return;
+    }
+
+    updateLivesUI();
+    startLevel(state.mode, state.levelNum);
+  }
+  
   function recalculatePhysics(playSounds = true) {
     const prevLit = state.traceResult ? state.traceResult.litReceivers : 0;
     const res = traceLasers(state.grid, state.cols, state.rows, state.pulseTime);
@@ -3403,12 +3436,12 @@ for (
 
   document.getElementById('btn-restart').addEventListener('click', () => {
     sound.playClick();
-    startLevel(state.mode, state.levelNum);
+    restartCurrentLevel();
   });
 
   document.getElementById('btn-pause-restart').addEventListener('click', () => {
     sound.playClick();
-    startLevel(state.mode, state.levelNum);
+    restartCurrentLevel();
   });
 
   document.getElementById('btn-pause-menu').addEventListener('click', () => {
