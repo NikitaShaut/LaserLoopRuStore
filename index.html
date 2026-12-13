@@ -22,11 +22,13 @@
         </div>
 
         <div class="menu-stats-pill">
-          <span data-i18n="progressLabel">CAMPAIGN</span>: <strong id="menu-campaign-progress">1 / 60+</strong>
+          <span data-i18n="progressLabel">CAMPAIGN</span>: <strong id="menu-campaign-progress">1 / 100+</strong>
           <span class="divider">•</span>
           <span data-i18n="starsLabel">STARS</span>: <strong id="menu-total-stars">0</strong> ★
+          <span class="divider">•</span>
+          <span>♥ <strong id="menu-lives">5/5</strong></span>
+          <span id="menu-life-timer">ПОЛНЫЙ ЗАПАС</span>
         </div>
-
         <nav class="menu-buttons">
           <button id="btn-play" class="btn btn-primary btn-lg">
             <span class="btn-icon">▶</span>
@@ -141,6 +143,10 @@
         </div>
 
         <div class="hud-right">
+          <div class="hud-lives-box">
+            <strong>♥ <span id="hud-lives">5/5</span></strong>
+            <small id="hud-life-timer">ПОЛНЫЙ ЗАПАС</small>
+          </div>
           <button id="btn-restart" class="btn-hud" title="Restart">↻</button>
         </div>
       </header>
