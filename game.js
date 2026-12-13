@@ -2042,6 +2042,8 @@ for (
     parMoves: 3,
     moves: 0,
     elapsed: 0,
+    remainingTime: 0,
+    attemptLifeCharged: false,
     paused: false,
     won: false,
     lost: false,
@@ -2148,7 +2150,43 @@ for (
       });
     }
   }
+  function getLevelTimeLimit(levelNum) {
+    if (levelNum <= 10) return 180;
+    if (levelNum <= 20) return 150;
+    if (levelNum <= 30) return 120;
+    if (levelNum <= 40) return 105;
+    if (levelNum <= 50) return 90;
+    if (levelNum <= 70) return 75;
+    if (levelNum <= 90) return 60;
+    if (levelNum <= 100) return 45;
 
+    return Math.max(
+      20,
+      45 - Math.floor((levelNum - 101) / 5)
+    );
+  }
+
+  function handleDefeat(reason) {
+    if (state.lost || state.won) return;
+
+    state.lost = true;
+
+    if (!state.attemptLifeCharged) {
+      spendLife();
+      state.attemptLifeCharged = true;
+    }
+
+    sound.playOverload();
+    document.getElementById('defeat-reason').textContent = reason;
+
+    updateLivesUI();
+
+    setTimeout(() => {
+      if (state.lost) {
+        document.getElementById('modal-defeat').classList.remove('hidden');
+      }
+    }, 320);
+  }
   function startLevel(mode, levelNum) {
     sound.unlock();
     state.mode = mode;
@@ -2161,6 +2199,8 @@ for (
     state.grid = lvl.cells;
     state.moves = 0;
     state.elapsed = 0;
+    state.remainingTime = getLevelTimeLimit(levelNum);
+    state.attemptLifeCharged = false;
     state.paused = false;
     state.won = false;
     state.lost = false;
@@ -2217,14 +2257,9 @@ for (
 
     updateHUD();
 
-    // Проверка перегрузки (поражения)
+    // Проверка перегрузки
     if (res.overloadHit && !state.lost && !state.won) {
-      state.lost = true;
-      sound.playOverload();
-      document.getElementById('defeat-reason').textContent = t('reasonOverload');
-      setTimeout(() => {
-        if (state.lost) document.getElementById('modal-defeat').classList.remove('hidden');
-      }, 320);
+      handleDefeat(t('reasonOverload'));
       return;
     }
 
@@ -3081,7 +3116,14 @@ for (
     if (state.screen === 'game') {
       if (!state.paused && !state.won && !state.lost) {
         state.elapsed += dt;
-        document.getElementById('hud-timer').textContent = formatTime(state.elapsed);
+        state.remainingTime = Math.max(0, state.remainingTime - dt);
+
+        document.getElementById('hud-timer').textContent =
+          formatTime(state.remainingTime);
+
+        if (state.remainingTime <= 0) {
+          handleDefeat(t('reasonTime'));
+        }
       }
       renderBoard(dt);
     }
