@@ -2728,158 +2728,42 @@ function renderBackground(dt) {
   const w = bgCanvas.width;
   const h = bgCanvas.height;
   const isSolar = saveData.settings.theme === 'solar';
-  const time = state.pulseTime;
 
-  const cx = w * 0.5;
-  const cy = h * 0.48;
-  const scale = Math.min(w, h);
-
-  // Глубокий многослойный фон
   const grad = bgCtx.createRadialGradient(
-    cx, cy, 10,
-    cx, cy, Math.max(w, h) * 0.85
+    w * 0.5, h * 0.35, 30,
+    w * 0.5, h * 0.5, Math.max(w, h) * 0.85
   );
 
   if (isSolar) {
-    grad.addColorStop(0, '#35143d');
-    grad.addColorStop(0.45, '#1b0c27');
+    grad.addColorStop(0, '#2a1030');
+    grad.addColorStop(0.55, '#14081a');
     grad.addColorStop(1, '#08030c');
   } else {
-    grad.addColorStop(0, '#142c50');
-    grad.addColorStop(0.42, '#0a142b');
-    grad.addColorStop(1, '#03050d');
+    grad.addColorStop(0, '#101d3a');
+    grad.addColorStop(0.55, '#080e1f');
+    grad.addColorStop(1, '#04060e');
   }
 
   bgCtx.fillStyle = grad;
   bgCtx.fillRect(0, 0, w, h);
 
-  // Атмосферное цветное свечение
-  const glow = bgCtx.createRadialGradient(
-    cx + Math.sin(time * 0.35) * scale * 0.12,
-    cy + Math.cos(time * 0.3) * scale * 0.1,
-    0,
-    cx, cy, scale * 0.65
-  );
-
-  glow.addColorStop(
-    0,
-    isSolar ? 'rgba(255, 42, 133, 0.13)' : 'rgba(0, 180, 255, 0.12)'
-  );
-  glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-
-  bgCtx.fillStyle = glow;
-  bgCtx.fillRect(0, 0, w, h);
-
-  // Космические частицы
   for (const s of bgStars) {
     s.y -= s.speed * dt;
+
     if (s.y < 0) {
       s.y = 1;
       s.x = Math.random();
     }
 
     bgCtx.fillStyle = isSolar
-      ? `rgba(255, 180, 120, ${s.alpha})`
+      ? `rgba(255, 180, 100, ${s.alpha})`
       : `rgba(140, 230, 255, ${s.alpha})`;
 
     bgCtx.beginPath();
     bgCtx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
     bgCtx.fill();
   }
-
-  // Дополнительная анимация только на главном меню
-  if (state.screen !== 'menu') return;
-
-  const cyan = isSolar ? '#ff9e00' : '#00eaff';
-  const purple = isSolar ? '#ff2a85' : '#a855f7';
-
-  bgCtx.save();
-  bgCtx.translate(cx, cy);
-
-  // Большое энергетическое кольцо
-  const radius = scale * 0.31;
-  const rotation = time * 0.16;
-
-  bgCtx.rotate(rotation);
-
-  for (let i = 0; i < 3; i++) {
-    const r = radius * (1 + i * 0.16);
-
-    bgCtx.beginPath();
-    bgCtx.ellipse(0, 0, r, r * 0.72, i * 0.45, 0, Math.PI * 2);
-
-    bgCtx.strokeStyle = i === 1
-      ? `rgba(168, 85, 247, 0.12)`
-      : `rgba(0, 220, 255, ${0.12 - i * 0.025})`;
-
-    bgCtx.lineWidth = Math.max(1, scale * 0.003);
-    bgCtx.stroke();
-  }
-
-  // Светящиеся вращающиеся дуги
-  for (let i = 0; i < 4; i++) {
-    const r = radius * (0.85 + i * 0.12);
-    const start = time * (i % 2 ? -0.3 : 0.22) + i * 1.7;
-
-    bgCtx.beginPath();
-    bgCtx.arc(0, 0, r, start, start + Math.PI * (0.35 + i * 0.12));
-
-    bgCtx.strokeStyle = i % 2 === 0
-      ? cyan
-      : purple;
-
-    bgCtx.globalAlpha = 0.35 + Math.sin(time * 1.5 + i) * 0.12;
-    bgCtx.lineWidth = Math.max(2, scale * 0.006);
-    bgCtx.shadowColor = bgCtx.strokeStyle;
-    bgCtx.shadowBlur = scale * 0.025;
-    bgCtx.stroke();
-  }
-
-  // Световые узлы на кольце
-  bgCtx.shadowBlur = scale * 0.025;
-
-  for (let i = 0; i < 8; i++) {
-    const angle = time * 0.2 + i * Math.PI / 4;
-    const r = radius * (0.85 + (i % 2) * 0.28);
-    const x = Math.cos(angle) * r;
-    const y = Math.sin(angle) * r * 0.72;
-
-    bgCtx.beginPath();
-    bgCtx.arc(x, y, scale * 0.007, 0, Math.PI * 2);
-    bgCtx.fillStyle = i % 2 === 0 ? cyan : purple;
-    bgCtx.globalAlpha = 0.65 + Math.sin(time * 2 + i) * 0.25;
-    bgCtx.shadowColor = bgCtx.fillStyle;
-    bgCtx.fill();
-  }
-
-  bgCtx.restore();
-
-  // Движущиеся диагональные лазерные линии
-  bgCtx.save();
-  bgCtx.globalAlpha = 0.16;
-  bgCtx.lineWidth = Math.max(1, scale * 0.002);
-
-  for (let i = 0; i < 3; i++) {
-    const y = ((time * 0.035 + i * 0.38) % 1) * h;
-
-    const beam = bgCtx.createLinearGradient(0, y, w, y + scale * 0.16);
-    beam.addColorStop(0, 'rgba(0,0,0,0)');
-    beam.addColorStop(0.5, cyan);
-    beam.addColorStop(1, 'rgba(0,0,0,0)');
-
-    bgCtx.strokeStyle = beam;
-    bgCtx.beginPath();
-    bgCtx.moveTo(0, y);
-    bgCtx.lineTo(w, y + scale * 0.16);
-    bgCtx.stroke();
-  }
-
-  bgCtx.restore();
-  bgCtx.globalAlpha = 1;
-  bgCtx.shadowBlur = 0;
 }
-
-
   function renderBoard(dt) {
     const cs = state.cellSize;
     const w = gameCanvas.width;
