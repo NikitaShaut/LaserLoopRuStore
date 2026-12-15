@@ -194,6 +194,48 @@ html, body {
   color: var(--accent-primary);
 }
 
+.menu-lives-counter {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 9px 14px;
+  min-width: 88px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 5;
+}
+
+.menu-lives-main {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 1.1rem;
+}
+
+.menu-lives-heart {
+  color: var(--accent-pink);
+  font-size: 1.25rem;
+}
+
+.menu-lives-main strong {
+  color: var(--accent-primary);
+}
+
+.menu-lives-counter small {
+  color: var(--text-muted);
+  font-size: 0.58rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
 .menu-buttons {
   width: 100%;
   display: flex;
