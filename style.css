@@ -853,3 +853,162 @@ html, body {
   .tutorial-banner { padding: 5px 10px; font-size: 0.75rem; }
 }
 
+/* === LASER LOOP: PREMIUM MENU FINISH === */
+
+.menu-container {
+  position: relative;
+  overflow: hidden;
+  gap: 22px;
+  padding: 34px 24px;
+  background:
+    linear-gradient(145deg, rgba(255,255,255,0.075), transparent 38%),
+    var(--panel-bg);
+  border-color: color-mix(in srgb, var(--accent-primary) 42%, transparent);
+  box-shadow:
+    0 28px 80px rgba(0,0,0,0.55),
+    inset 0 1px 0 rgba(255,255,255,0.12),
+    0 0 35px color-mix(in srgb, var(--accent-primary) 10%, transparent);
+}
+
+.menu-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18%;
+  width: 64%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--accent-primary),
+    var(--accent-secondary),
+    transparent
+  );
+  box-shadow: 0 0 18px var(--accent-primary);
+}
+
+.menu-container::after {
+  content: "";
+  position: absolute;
+  top: -110px;
+  right: -100px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 18%, transparent);
+  box-shadow:
+    0 0 0 18px color-mix(in srgb, var(--accent-primary) 4%, transparent),
+    0 0 0 38px color-mix(in srgb, var(--accent-secondary) 4%, transparent);
+  pointer-events: none;
+}
+
+.game-logo {
+  letter-spacing: 0.17em;
+  text-shadow:
+    0 0 12px color-mix(in srgb, var(--accent-primary) 55%, transparent),
+    0 0 35px color-mix(in srgb, var(--accent-primary) 25%, transparent);
+}
+
+.logo-glow {
+  width: 240px;
+  height: 90px;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--accent-primary) 32%, transparent),
+    transparent 70%
+  );
+  filter: blur(20px);
+}
+
+.game-subtitle {
+  letter-spacing: 0.38em;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.menu-stats-pill {
+  border-color: color-mix(in srgb, var(--accent-primary) 22%, transparent);
+  background: rgba(0,0,0,0.28);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+.menu-buttons {
+  gap: 13px;
+}
+
+.menu-buttons .btn {
+  min-height: 52px;
+  border-radius: 15px;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.menu-buttons .btn-secondary {
+  background: linear-gradient(
+    110deg,
+    rgba(255,255,255,0.075),
+    rgba(255,255,255,0.025)
+  );
+  border-color: rgba(255,255,255,0.13);
+}
+
+.menu-buttons .btn-secondary:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-primary);
+  box-shadow: 0 7px 22px color-mix(in srgb, var(--accent-primary) 13%, transparent);
+}
+
+.menu-buttons .btn-primary {
+  background: linear-gradient(
+    110deg,
+    var(--accent-primary),
+    var(--accent-secondary)
+  );
+  color: #080b16;
+  box-shadow:
+    0 7px 25px color-mix(in srgb, var(--accent-primary) 28%, transparent),
+    inset 0 1px 0 rgba(255,255,255,0.35);
+}
+
+.menu-buttons .btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 10px 32px color-mix(in srgb, var(--accent-primary) 40%, transparent);
+}
+
+.menu-buttons .btn-ghost {
+  background: rgba(255,255,255,0.035);
+  border-color: rgba(255,255,255,0.1);
+}
+
+.menu-lives-counter {
+  border-color: color-mix(in srgb, var(--accent-primary) 35%, transparent);
+  box-shadow:
+    0 8px 28px rgba(0,0,0,0.3),
+    0 0 22px color-mix(in srgb, var(--accent-primary) 12%, transparent);
+}
+
+body.theme-solar .menu-container {
+  box-shadow:
+    0 28px 80px rgba(0,0,0,0.55),
+    inset 0 1px 0 rgba(255,255,255,0.1),
+    0 0 35px rgba(255,120,70,0.1);
+}
+
+@media (max-width: 380px) {
+  .menu-container {
+    padding: 28px 18px;
+    gap: 17px;
+  }
+
+  .game-logo {
+    font-size: 2rem;
+  }
+
+  .game-subtitle {
+    font-size: 0.65rem;
+  }
+}
