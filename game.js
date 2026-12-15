@@ -2724,29 +2724,144 @@ function handleDefeat(reason) {
      11. РЕНДЕРИНГ (ФОН + ИГРОВОЕ ПОЛЕ + НЕОНОВЫЕ ЛУЧИ + УСТРОЙСТВА)
      ========================================================================= */
 
+
 function renderBackground(dt) {
   const w = bgCanvas.width;
   const h = bgCanvas.height;
   const isSolar = saveData.settings.theme === 'solar';
 
-  const grad = bgCtx.createRadialGradient(
-    w * 0.5, h * 0.35, 30,
-    w * 0.5, h * 0.5, Math.max(w, h) * 0.85
-  );
+  renderBackground.time = (renderBackground.time || 0) + dt;
+  const time = renderBackground.time;
+
+  const cx = w * 0.5;
+  const cy = h * 0.47;
+  const size = Math.min(w, h);
+  const ctx = bgCtx;
+
+  const colors = isSolar
+    ? {
+        core: 'rgba(255, 116, 55, 0.18)',
+        main: 'rgba(255, 166, 75, 0.55)',
+        secondary: 'rgba(255, 55, 135, 0.42)',
+        line: 'rgba(255, 174, 100, 0.22)',
+        star: 'rgba(255, 190, 130, '
+      }
+    : {
+        core: 'rgba(35, 155, 255, 0.18)',
+        main: 'rgba(90, 215, 255, 0.55)',
+        secondary: 'rgba(155, 105, 255, 0.42)',
+        line: 'rgba(100, 190, 255, 0.22)',
+        star: 'rgba(150, 220, 255, '
+      };
+
+  // Глубокий многослойный фон
+  const background = ctx.createLinearGradient(0, 0, w, h);
 
   if (isSolar) {
-    grad.addColorStop(0, '#2a1030');
-    grad.addColorStop(0.55, '#14081a');
-    grad.addColorStop(1, '#08030c');
+    background.addColorStop(0, '#160817');
+    background.addColorStop(0.48, '#090713');
+    background.addColorStop(1, '#1b0910');
   } else {
-    grad.addColorStop(0, '#101d3a');
-    grad.addColorStop(0.55, '#080e1f');
-    grad.addColorStop(1, '#04060e');
+    background.addColorStop(0, '#071526');
+    background.addColorStop(0.48, '#050914');
+    background.addColorStop(1, '#0b0920');
   }
 
-  bgCtx.fillStyle = grad;
-  bgCtx.fillRect(0, 0, w, h);
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, w, h);
 
+  // Большие цветовые облака
+  const glow = ctx.createRadialGradient(
+    cx + Math.sin(time * 0.22) * size * 0.12,
+    cy + Math.cos(time * 0.18) * size * 0.1,
+    0,
+    cx,
+    cy,
+    size * 0.82
+  );
+
+  glow.addColorStop(0, colors.core);
+  glow.addColorStop(0.42, colors.secondary);
+  glow.addColorStop(1, 'transparent');
+
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, w, h);
+
+  // Движущиеся световые лучи
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+
+  for (let i = 0; i < 5; i++) {
+    const x = ((i * 0.29 + time * 0.018) % 1.4 - 0.2) * w;
+    const beam = ctx.createLinearGradient(
+      x - size * 0.15, 0,
+      x + size * 0.15, h
+    );
+
+    beam.addColorStop(0, 'transparent');
+    beam.addColorStop(0.5, colors.line);
+    beam.addColorStop(1, 'transparent');
+
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(x - size * 0.08, 0);
+    ctx.lineTo(x + size * 0.08, 0);
+    ctx.lineTo(x + size * 0.28, h);
+    ctx.lineTo(x + size * 0.12, h);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Центральная оптическая конструкция
+  ctx.translate(cx, cy);
+  ctx.rotate(time * 0.035);
+
+  const rings = [
+    { r: size * 0.19, width: 1.2, alpha: 0.20 },
+    { r: size * 0.27, width: 1.8, alpha: 0.32 },
+    { r: size * 0.36, width: 1, alpha: 0.16 }
+  ];
+
+  for (let i = 0; i < rings.length; i++) {
+    const ring = rings[i];
+
+    ctx.beginPath();
+    ctx.ellipse(
+      0, 0,
+      ring.r,
+      ring.r * (0.48 + i * 0.08),
+      i * 0.45,
+      time * (i % 2 ? -0.15 : 0.15),
+      Math.PI * 2 + time * (i % 2 ? -0.15 : 0.15)
+    );
+
+    ctx.strokeStyle = i === 1 ? colors.main : colors.line;
+    ctx.globalAlpha = ring.alpha;
+    ctx.lineWidth = ring.width;
+    ctx.stroke();
+  }
+
+  ctx.globalAlpha = 1;
+
+  // Световые сегменты на орбитах
+  for (let i = 0; i < 8; i++) {
+    const angle = time * (i % 2 ? -0.32 : 0.24) + i * Math.PI / 4;
+    const radius = size * (0.21 + (i % 3) * 0.065);
+    const x = Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius * 0.58;
+
+    ctx.beginPath();
+    ctx.arc(x, y, size * 0.006, 0, Math.PI * 2);
+    ctx.fillStyle = i % 2 ? colors.main : colors.secondary;
+    ctx.shadowColor = colors.main;
+    ctx.shadowBlur = 18;
+    ctx.fill();
+  }
+
+  ctx.shadowBlur = 0;
+  ctx.restore();
+
+  // Далёкие звёзды
   for (const s of bgStars) {
     s.y -= s.speed * dt;
 
@@ -2755,15 +2870,27 @@ function renderBackground(dt) {
       s.x = Math.random();
     }
 
-    bgCtx.fillStyle = isSolar
-      ? `rgba(255, 180, 100, ${s.alpha})`
-      : `rgba(140, 230, 255, ${s.alpha})`;
-
-    bgCtx.beginPath();
-    bgCtx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
-    bgCtx.fill();
+    ctx.beginPath();
+    ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = colors.star + s.alpha + ')';
+    ctx.fill();
   }
+
+  // Дополнительные мерцающие частицы
+  for (let i = 0; i < 24; i++) {
+    const x = (Math.sin(i * 127.1 + time * 0.12) * 0.5 + 0.5) * w;
+    const y = (Math.cos(i * 91.7 + time * 0.09) * 0.5 + 0.5) * h;
+    const pulse = 0.35 + (Math.sin(time * 1.8 + i) + 1) * 0.25;
+
+    ctx.beginPath();
+    ctx.arc(x, y, 1 + pulse, 0, Math.PI * 2);
+    ctx.fillStyle = colors.star + pulse + ')';
+    ctx.fill();
+  }
+
+  ctx.globalCompositeOperation = 'source-over';
 }
+
   function renderBoard(dt) {
     const cs = state.cellSize;
     const w = gameCanvas.width;
