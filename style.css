@@ -853,72 +853,119 @@ html, body {
   .tutorial-banner { padding: 5px 10px; font-size: 0.75rem; }
 }
 
-/* === LASER LOOP: ANIMATED MENU BACKGROUND === */
+
+/* === LASER LOOP: NEON ARCADE MENU BACKGROUND === */
 
 #screen-menu {
   isolation: isolate;
   overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(24, 35, 92, 0.42), transparent 58%),
+    linear-gradient(160deg, #050817 0%, #090b20 52%, #10071d 100%);
 }
 
 #screen-menu::before {
   content: "";
   position: absolute;
-  inset: -20%;
+  inset: -18%;
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(
-      ellipse at 25% 35%,
-      rgba(0, 180, 255, 0.20),
-      transparent 42%
-    ),
-    radial-gradient(
-      ellipse at 75% 65%,
-      rgba(145, 55, 255, 0.22),
-      transparent 45%
-    ),
-    radial-gradient(
-      ellipse at 50% 10%,
-      rgba(0, 240, 255, 0.10),
-      transparent 38%
-    );
-  animation: menuAurora 18s ease-in-out infinite alternate;
+    radial-gradient(ellipse at 18% 28%, rgba(0, 225, 255, 0.24), transparent 30%),
+    radial-gradient(ellipse at 82% 32%, rgba(170, 45, 255, 0.25), transparent 34%),
+    radial-gradient(ellipse at 55% 82%, rgba(255, 35, 130, 0.16), transparent 32%);
+  animation: menuNebula 16s ease-in-out infinite alternate;
   will-change: transform;
 }
 
 #screen-menu::after {
   content: "";
   position: absolute;
-  inset: 0;
+  left: -35%;
+  right: -35%;
+  bottom: -34%;
+  height: 75%;
   z-index: 0;
   pointer-events: none;
-  background:
-    radial-gradient(
-      circle at 50% 50%,
-      transparent 20%,
-      rgba(3, 5, 18, 0.48) 100%
-    );
+  transform: perspective(360px) rotateX(58deg);
+  transform-origin: center top;
+  background-image:
+    linear-gradient(rgba(0, 220, 255, 0.30) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 220, 255, 0.25) 1px, transparent 1px);
+  background-size: 42px 32px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 24%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 24%, #000 72%, transparent 100%);
+  animation: menuGridMove 7s linear infinite;
 }
 
 #screen-menu .menu-container {
   position: relative;
   z-index: 1;
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.58),
+    0 0 35px rgba(0, 190, 255, 0.10),
+    inset 0 0 34px rgba(0, 210, 255, 0.07);
 }
 
-@keyframes menuAurora {
-  0% {
-    transform: translate3d(-3%, -2%, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(3%, 2%, 0) scale(1.06);
-  }
-  100% {
-    transform: translate3d(-1%, 4%, 0) scale(1.02);
-  }
+#screen-menu .logo-wrapper {
+  isolation: isolate;
+}
+
+#screen-menu .logo-wrapper::before,
+#screen-menu .logo-wrapper::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 230px;
+  height: 230px;
+  border: 1px solid rgba(0, 225, 255, 0.24);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 0 18px rgba(0, 225, 255, 0.12),
+    inset 0 0 18px rgba(0, 225, 255, 0.08);
+  animation: menuRing 12s linear infinite;
+}
+
+#screen-menu .logo-wrapper::after {
+  width: 285px;
+  height: 285px;
+  border-color: rgba(190, 65, 255, 0.20);
+  box-shadow: 0 0 22px rgba(190, 65, 255, 0.12);
+  animation-duration: 18s;
+  animation-direction: reverse;
+}
+
+#screen-menu .game-logo {
+  text-shadow:
+    0 0 8px rgba(0, 240, 255, 0.85),
+    0 0 26px rgba(0, 180, 255, 0.55),
+    0 0 48px rgba(150, 60, 255, 0.30);
+}
+
+@keyframes menuNebula {
+  0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+  100% { transform: translate3d(2%, 2%, 0) scale(1.08); }
+}
+
+@keyframes menuGridMove {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 0 32px, 0 0; }
+}
+
+@keyframes menuRing {
+  from { transform: translate(-50%, -50%) rotate(0deg) scale(0.96); }
+  to { transform: translate(-50%, -50%) rotate(360deg) scale(1.04); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #screen-menu::before {
+  #screen-menu::before,
+  #screen-menu::after,
+  #screen-menu .logo-wrapper::before,
+  #screen-menu .logo-wrapper::after {
     animation: none;
   }
 }
