@@ -9,17 +9,31 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-import com.my.target.ads.InterstitialAd;
-import com.my.target.ads.Reward;
-import com.my.target.ads.RewardedAd;
-import com.my.target.common.models.IAdLoadingError;
+import com.yandex.mobile.ads.common.AdRequest;
+import com.yandex.mobile.ads.common.AdRequestError;
+import com.yandex.mobile.ads.interstitial.InterstitialAd;
+import com.yandex.mobile.ads.interstitial.InterstitialAdEventListener;
+import com.yandex.mobile.ads.interstitial.InterstitialAdLoadListener;
+import com.yandex.mobile.ads.interstitial.InterstitialAdLoader;
+import com.yandex.mobile.ads.rewarded.Reward;
+import com.yandex.mobile.ads.rewarded.RewardedAd;
+import com.yandex.mobile.ads.rewarded.RewardedAdEventListener;
+import com.yandex.mobile.ads.rewarded.RewardedAdLoadListener;
+import com.yandex.mobile.ads.rewarded.RewardedAdLoader;
+import com.yandex.mobile.ads.common.AdError;
+import com.yandex.mobile.ads.common.ImpressionData;
 
 public class MainActivity extends Activity {
-    private static final int INTERSTITIAL_SLOT = 2153616;
-    private static final int REWARDED_SLOT = 2153619;
+
+    private static final String INTERSTITIAL_ID = "R-M-20672650-1";
+    private static final String REWARDED_ID = "R-M-20672650-2";
 
     private WebView webView;
+
+    private InterstitialAdLoader interstitialLoader;
     private InterstitialAd interstitialAd;
+
+    private RewardedAdLoader rewardedLoader;
     private RewardedAd rewardedAd;
 
     private boolean interstitialRequested = false;
@@ -48,6 +62,9 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient());
         webView.addJavascriptInterface(new AdsBridge(), "AndroidAds");
 
+        interstitialLoader = new InterstitialAdLoader(this);
+        rewardedLoader = new RewardedAdLoader(this);
+
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
     }
@@ -60,7 +77,7 @@ public class MainActivity extends Activity {
         });
     }
 
-    private void notifyInterstitialUnavailable() {
+    private void interstitialUnavailable() {
         interstitialRequested = false;
         interstitialAd = null;
         callJavaScript(
@@ -68,7 +85,7 @@ public class MainActivity extends Activity {
         );
     }
 
-    private void notifyRewardedUnavailable() {
+    private void rewardedUnavailable() {
         rewardedRequested = false;
         rewardedAd = null;
         callJavaScript(
@@ -84,49 +101,52 @@ public class MainActivity extends Activity {
                 if (interstitialRequested) return;
 
                 interstitialRequested = true;
-                interstitialAd = new InterstitialAd(
-                    INTERSTITIAL_SLOT,
-                    MainActivity.this
-                );
 
-                interstitialAd.setListener2(
-                    new InterstitialAd.InterstitialAdListener2() {
-                        @Override
-                        public void onLoad(InterstitialAd ad) {
-                            if (interstitialRequested) {
-                                ad.show();
+                AdRequest request = new AdRequest.Builder(INTERSTITIAL_ID).build();
+
+                interstitialLoader.loadAd(request, new InterstitialAdLoadListener() {
+
+                    @Override
+                    public void onAdLoaded(InterstitialAd ad) {
+                        interstitialAd = ad;
+
+                        ad.setAdEventListener(new InterstitialAdEventListener() {
+
+                            @Override
+                            public void onAdShown() {
                             }
-                        }
 
-                        @Override
-                        public void onFailedToShow(InterstitialAd ad) {
-                            notifyInterstitialUnavailable();
-                        }
+                            @Override
+                            public void onAdFailedToShow(AdError error) {
+                                interstitialUnavailable();
+                            }
 
-                        @Override
-                        public void onDisplay(InterstitialAd ad) {
-                        }
+                            @Override
+                            public void onAdDismissed() {
+                                interstitialRequested = false;
+                                interstitialAd = null;
+                                callJavaScript(
+                                    "window.onInterstitialAdClosed && window.onInterstitialAdClosed();"
+                                );
+                            }
 
-                        @Override
-                        public void onNoAd(
-                            IAdLoadingError error,
-                            InterstitialAd ad
-                        ) {
-                            notifyInterstitialUnavailable();
-                        }
+                            @Override
+                            public void onAdClicked() {
+                            }
 
-                        @Override
-                        public void onClose(InterstitialAd ad) {
-                            interstitialRequested = false;
-                            interstitialAd = null;
-                            callJavaScript(
-                                "window.onInterstitialAdClosed && window.onInterstitialAdClosed();"
-                            );
-                        }
+                            @Override
+                            public void onAdImpression(ImpressionData data) {
+                            }
+                        });
+
+                        ad.show(MainActivity.this);
                     }
-                );
 
-                interstitialAd.load();
+                    @Override
+                    public void onAdFailedToLoad(AdRequestError error) {
+                        interstitialUnavailable();
+                    }
+                });
             });
         }
 
@@ -138,69 +158,64 @@ public class MainActivity extends Activity {
                 rewardedRequested = true;
                 rewardEarned = false;
 
-                rewardedAd = new RewardedAd(
-                    REWARDED_SLOT,
-                    MainActivity.this
-                );
+                AdRequest request = new AdRequest.Builder(REWARDED_ID).build();
 
-                rewardedAd.setListener(
-                    new RewardedAd.RewardedAdListener() {
-                        @Override
-                        public void onLoad(RewardedAd ad) {
-                            if (rewardedRequested) {
-                                ad.show();
+                rewardedLoader.loadAd(request, new RewardedAdLoadListener() {
+
+                    @Override
+                    public void onAdLoaded(RewardedAd ad) {
+                        rewardedAd = ad;
+
+                        ad.setAdEventListener(new RewardedAdEventListener() {
+
+                            @Override
+                            public void onAdShown() {
                             }
-                        }
 
-                        @Override
-                        public void onClick(RewardedAd ad) {
-                        }
-
-                        @Override
-                        public void onFailedToShow(RewardedAd ad) {
-                            notifyRewardedUnavailable();
-                        }
-
-                        @Override
-                        public void onDisplay(RewardedAd ad) {
-                        }
-
-                        @Override
-                        public void onDismiss(RewardedAd ad) {
-                            rewardedRequested = false;
-                            rewardedAd = null;
-
-                            if (!rewardEarned) {
-                                callJavaScript(
-                                    "window.onRewardedAdUnavailable && window.onRewardedAdUnavailable();"
-                                );
+                            @Override
+                            public void onAdFailedToShow(AdError error) {
+                                rewardedUnavailable();
                             }
-                        }
 
-                        @Override
-                        public void onNoAd(
-                            IAdLoadingError error,
-                            RewardedAd ad
-                        ) {
-                            notifyRewardedUnavailable();
-                        }
+                            @Override
+                            public void onAdDismissed() {
+                                rewardedRequested = false;
+                                rewardedAd = null;
 
-                        @Override
-                        public void onReward(
-                            Reward reward,
-                            RewardedAd ad
-                        ) {
-                            if (!rewardEarned) {
-                                rewardEarned = true;
-                                callJavaScript(
-                                    "window.onRewardedAdCompleted && window.onRewardedAdCompleted();"
-                                );
+                                if (!rewardEarned) {
+                                    callJavaScript(
+                                        "window.onRewardedAdUnavailable && window.onRewardedAdUnavailable();"
+                                    );
+                                }
                             }
-                        }
+
+                            @Override
+                            public void onAdClicked() {
+                            }
+
+                            @Override
+                            public void onAdImpression(ImpressionData data) {
+                            }
+
+                            @Override
+                            public void onRewarded(Reward reward) {
+                                if (!rewardEarned) {
+                                    rewardEarned = true;
+                                    callJavaScript(
+                                        "window.onRewardedAdCompleted && window.onRewardedAdCompleted();"
+                                    );
+                                }
+                            }
+                        });
+
+                        ad.show(MainActivity.this);
                     }
-                );
 
-                rewardedAd.load();
+                    @Override
+                    public void onAdFailedToLoad(AdRequestError error) {
+                        rewardedUnavailable();
+                    }
+                });
             });
         }
     }
@@ -220,14 +235,17 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (interstitialAd != null) {
-            interstitialAd.dismiss();
+            interstitialAd.setAdEventListener(null);
             interstitialAd = null;
         }
 
         if (rewardedAd != null) {
-            rewardedAd.dismiss();
+            rewardedAd.setAdEventListener(null);
             rewardedAd = null;
         }
+
+        interstitialLoader = null;
+        rewardedLoader = null;
 
         if (webView != null) {
             webView.destroy();
