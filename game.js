@@ -3650,16 +3650,55 @@ function renderBackground(dt) {
     switchScreen('menu');
   });
 
-  document.getElementById('btn-next-level').addEventListener('click', () => {
-    sound.playClick();
-    if (state.mode === 'campaign') {
-      startLevel('campaign', state.levelNum + 1);
-    } else if (state.mode === 'endless') {
-      startLevel('endless', state.levelNum + 1);
-    } else {
-      startLevel('campaign', saveData.unlockedLevel);
-    }
-  });
+let pendingNextLevel = null;
+
+function continueAfterInterstitial() {
+  if (!pendingNextLevel) return;
+
+  const next = pendingNextLevel;
+  pendingNextLevel = null;
+
+  document.getElementById('btn-next-level').disabled = false;
+  startLevel(next.mode, next.level);
+}
+
+window.onInterstitialAdClosed = continueAfterInterstitial;
+window.onInterstitialAdUnavailable = continueAfterInterstitial;
+
+document.getElementById('btn-next-level').addEventListener('click', () => {
+  if (pendingNextLevel) return;
+
+  sound.playClick();
+
+  let nextMode;
+  let nextLevel;
+
+  if (state.mode === 'campaign') {
+    nextMode = 'campaign';
+    nextLevel = state.levelNum + 1;
+  } else if (state.mode === 'endless') {
+    nextMode = 'endless';
+    nextLevel = state.levelNum + 1;
+  } else {
+    nextMode = 'campaign';
+    nextLevel = saveData.unlockedLevel;
+  }
+
+  const shouldShowAd =
+    nextMode === 'campaign' &&
+    nextLevel >= 20 &&
+    (nextLevel - 20) % 3 === 0;
+
+  if (shouldShowAd && window.AndroidAds &&
+      typeof AndroidAds.showInterstitialAd === 'function') {
+    pendingNextLevel = { mode: nextMode, level: nextLevel };
+    document.getElementById('btn-next-level').disabled = true;
+    AndroidAds.showInterstitialAd();
+    return;
+  }
+
+  startLevel(nextMode, nextLevel);
+});
 
   document.getElementById('btn-win-menu').addEventListener('click', () => {
     sound.playClick();
