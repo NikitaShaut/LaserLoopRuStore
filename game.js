@@ -472,6 +472,36 @@ const defaultSave = {
     return true;
   }
 
+  window.onRewardedAdCompleted = function() {
+  const granted = grantLife();
+  updateLivesUI();
+
+  if (granted) {
+    alert(currentLang === 'ru' ? 'Жизнь восстановлена!' : 'Life restored!');
+  } else {
+    alert(currentLang === 'ru' ? 'У тебя уже полный запас жизней!' : 'You already have full lives!');
+  }
+};
+
+window.onRewardedAdUnavailable = function() {
+  alert(currentLang === 'ru' ? 'Реклама сейчас недоступна. Попробуй позже.' : 'Ad is currently unavailable. Try again later.');
+};
+
+document.getElementById('btn-watch-ad').addEventListener('click', () => {
+  sound.playClick();
+
+  if (saveData.lives >= MAX_LIVES) {
+    alert(currentLang === 'ru' ? 'У тебя уже полный запас жизней!' : 'You already have full lives!');
+    return;
+  }
+
+  if (window.AndroidAds && typeof AndroidAds.showRewardedAd === 'function') {
+    AndroidAds.showRewardedAd();
+  } else {
+    alert(currentLang === 'ru' ? 'Реклама доступна только в приложении.' : 'Ads are only available in the app.');
+  }
+});
+
   function getLifeRegenText() {
     updateLives();
 
