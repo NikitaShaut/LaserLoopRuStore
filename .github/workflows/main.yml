@@ -1,0 +1,28 @@
+
+name: Generate Laser Loop Keystore
+
+on:
+  workflow_dispatch:
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate keystore
+        run: |
+          keytool -genkeypair \
+            -v \
+            -keystore laserloop-release.jks \
+            -alias laserloop \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass "${{ secrets.KEYSTORE_PASSWORD }}" \
+            -keypass "${{ secrets.KEY_PASSWORD }}" \
+            -dname "CN=Laser Loop, OU=Games, O=Laser Loop, L=Unknown, ST=Unknown, C=RU"
+
+      - name: Upload keystore
+        uses: actions/upload-artifact@v4
+        with:
+          name: LaserLoop-Release-Keystore
+          path: laserloop-release.jks
